@@ -10,7 +10,10 @@ const sql = readFileSync(
 test("detach facts are version-scoped, private and cascade with the version", () => {
   assert.match(sql, /shared_link_detach_facts[\s\S]*PRIMARY KEY \(version_id, member_group_id\)/);
   assert.match(sql, /REFERENCES public\.schedule_versions\(id\) ON DELETE CASCADE/);
-  assert.match(sql, /REVOKE ALL ON TABLE schedule_version_delivery_private\.shared_link_detach_facts/);
+  assert.match(
+    sql,
+    /REVOKE ALL ON TABLE schedule_version_delivery_private\.shared_link_detach_facts/,
+  );
 });
 
 test("every live-function patch is exact-once and fails on drift", () => {
