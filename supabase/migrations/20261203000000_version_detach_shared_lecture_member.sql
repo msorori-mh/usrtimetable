@@ -1,4 +1,13 @@
 BEGIN;
+-- Only where the version delivery facts exist (skipped on a bare replayed schema).
+DO $mig$
+BEGIN
+  IF to_regclass('schedule_version_delivery_private.shared_link_facts') IS NULL
+     OR to_regprocedure('public.operational_delivery_group(uuid,uuid)') IS NULL THEN
+    RAISE NOTICE 'version delivery facts not present; 20261203000000_version_detach_shared_lecture_member skipped';
+    RETURN;
+  END IF;
+  EXECUTE $body$
 -- Detach one member of a GLOBAL shared lecture inside one draft timetable.
 --
 -- shared_lecture_links is global: a member group is an "obsolete" copy of its
@@ -261,4 +270,6 @@ REVOKE ALL ON FUNCTION public.create_detached_member_assignment(uuid, uuid, uuid
 GRANT EXECUTE ON FUNCTION public.detach_version_shared_lecture_member(uuid, uuid, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.reattach_version_shared_lecture_member(uuid, uuid, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.create_detached_member_assignment(uuid, uuid, uuid, numeric) TO authenticated;
+  $body$;
+END $mig$;
 COMMIT;
